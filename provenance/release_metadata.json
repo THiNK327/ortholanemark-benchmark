@@ -1,11 +1,11 @@
 {
   "paper_title": "Presence-Aware Benchmarking of Lane-Marking Detection Methods for Pavement Distress Measurement",
-  "paper_status": "Under review",
+  "paper_status": "Under revision",
   "target_journal": "ASCE Journal of Computing in Civil Engineering (JCCE)",
   "repository_owner": "THiNK327",
   "repository_name": "ortholanemark-benchmark",
-  "code_version": "1.0.0",
-  "dataset_version": "1.0.0",
+  "code_version": "2.0.0",
+  "dataset_version": "2.0.0",
   "dataset_name": "OrthoLaneMark",
   "dataset_title": "OrthoLaneMark: A Pavement Survey Dataset for Lane-Marking Detection",
   "creators": [
@@ -13,7 +13,7 @@
       "name": "Wang, Haolin",
       "given_names": "Haolin",
       "family_name": "Wang",
-      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology, Atlanta, GA 30332",
+      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology",
       "orcid": "https://orcid.org/0009-0008-7186-7409",
       "email": "hlwang98@gatech.edu"
     },
@@ -21,7 +21,7 @@
       "name": "Luo, Shiwei",
       "given_names": "Shiwei",
       "family_name": "Luo",
-      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology, Atlanta, GA 30332",
+      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology",
       "orcid": "https://orcid.org/0009-0008-2205-8808",
       "email": "sluo308@gatech.edu"
     },
@@ -29,7 +29,7 @@
       "name": "Yang, Zhongyu",
       "given_names": "Zhongyu",
       "family_name": "Yang",
-      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology, Atlanta, GA 30332",
+      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology",
       "orcid": "https://orcid.org/0000-0002-7535-0924",
       "email": "zyang398@gatech.edu"
     },
@@ -37,7 +37,7 @@
       "name": "Tsai, Yi-Chang J.",
       "given_names": "Yi-Chang J.",
       "family_name": "Tsai",
-      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology, Atlanta, GA 30332",
+      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology",
       "orcid": "https://orcid.org/0000-0002-6650-2279",
       "email": "james.tsai@ce.gatech.edu"
     }
@@ -46,26 +46,25 @@
     {
       "name": "Haolin Wang",
       "email": "hlwang98@gatech.edu",
-      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology, Atlanta, GA 30332"
+      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology"
     },
     {
       "name": "Zhongyu Yang",
       "email": "zyang398@gatech.edu",
-      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology, Atlanta, GA 30332"
+      "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology"
     }
   ],
   "corresponding_contact": {
     "name": "Zhongyu Yang",
     "email": "zyang398@gatech.edu",
-    "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology, Atlanta, GA 30332"
+    "affiliation": "School of Civil and Environmental Engineering, Georgia Institute of Technology"
   },
   "funding": [],
-  "funding_statement": "No funding was received for this study.",
   "acknowledgments": "The authors thank Raghu Veerareddy for his assistance with data preparation.",
   "title": "OrthoLaneMark Benchmark: Code, Results, and Checkpoints",
   "repository_url": "https://github.com/THiNK327/ortholanemark-benchmark",
   "code_doi": null,
-  "dataset_doi": "10.5281/zenodo.23003580",
+  "dataset_doi": "10.5281/zenodo.23003579",
   "code_license": "MIT",
   "results_license": "CC-BY-4.0",
   "data_license": "CC-BY-4.0",
@@ -74,17 +73,18 @@
   "copyright_holder": "Haolin Wang, Shiwei Luo, Zhongyu Yang, and Yi-Chang J. Tsai",
   "license_scope": "THIRD_PARTY_NOTICES.md#license-scope",
   "range_included": true,
-  "range_images": 1391,
+  "range_images": 5000,
   "benchmark_input": "Intensity images only",
   "dataset_companion": "../dataset",
   "checkpoint_companion": "../checkpoints",
   "weights_included_in_git_repository": false,
   "checkpoint_count": 18,
   "splits": {
-    "train": 835,
-    "val": 192,
-    "test": 294,
-    "excluded_buffer": 70
+    "train": 2260,
+    "val": 522,
+    "test_seen": 843,
+    "test_unseen": 1235,
+    "buffer_excluded": 140
   },
   "source_notice_provenance": "provenance/source_notices.json",
   "method_adaptations": "provenance/README.md#method-adaptations",
@@ -96,8 +96,8 @@
       "contents": [
         "checkpoints/"
       ],
-      "version": "1.0.0",
-      "doi": "10.5281/zenodo.23005230"
+      "version": "2.0.0",
+      "doi": "10.5281/zenodo.23005229"
     },
     {
       "title": "OrthoLaneMark: A Pavement Survey Dataset for Lane-Marking Detection",
@@ -105,13 +105,14 @@
       "contents": [
         "dataset/"
       ],
-      "version": "1.0.0",
-      "doi": "10.5281/zenodo.23003580"
+      "version": "2.0.0",
+      "doi": "10.5281/zenodo.23003579"
     }
   ],
   "python_package": "ortholanemark",
-  "checkpoint_metadata_updates": "provenance/checkpoint_metadata_updates.json",
   "path_base": "Repository root; companion paths are relative to the repository root.",
   "checkpoint_title": "OrthoLaneMark Benchmark: Trained Model Checkpoints",
-  "checkpoint_doi": "10.5281/zenodo.23005230"
+  "checkpoint_doi": "10.5281/zenodo.23005229",
+  "doi_note": "All-versions (concept) DOIs, as cited in the paper; they resolve to the latest version.",
+  "unseen_route_test": "Four whole routes held out (test_unseen); never used for training, validation or selection."
 }

@@ -10,5 +10,5 @@ work/
 .DS_Store
 Thumbs.db
 
-# Retained numeric predictions are intentional release artifacts.
+# Saved arrays in artifacts/ are part of the release.
 !artifacts/**/*.npz

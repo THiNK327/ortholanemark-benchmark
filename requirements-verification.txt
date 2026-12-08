@@ -1,4 +1,4 @@
-# OrthoLaneMark offline checks; installation specification, not a historical lock.
+# OrthoLaneMark offline checks.
 numpy
 opencv-python
 scipy

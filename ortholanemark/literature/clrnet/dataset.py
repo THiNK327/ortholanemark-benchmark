@@ -19,8 +19,8 @@ are upstream-verbatim ports of
 inside the annotated domain, linear extrapolation to the image bottom,
 mean-theta). Only imgaug is replaced: augmentation is the
 project-uniform Rotation(±2°) applied identically to image, lane
-points, and seg mask (same policy as every other benchmark baseline —
-see FIDELITY_REVIEW.md).
+points, and seg mask (same policy as every other benchmark baseline; see
+provenance/README.md).
 """
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ import json
 import math
 
 import cv2
+from ortholanemark.literature import _image_cache
 import numpy as np
 import torch
 from scipy.interpolate import InterpolatedUnivariateSpline
@@ -201,7 +202,7 @@ class CLRNetDataset(Dataset):
 
     def __getitem__(self, idx: int) -> dict:
         e = self.entries[idx]
-        img = cv2.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)
+        img = _image_cache.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)  # image cache (off unless OLM_IMAGE_CACHE=1)
         if img is None:
             raise FileNotFoundError(e['image_path'])
         H_orig, W_orig = img.shape[:2]

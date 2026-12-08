@@ -2,8 +2,10 @@
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_sources import verify as verify_sources
 from verify_integrity import main as verify_integrity
 from prepare_manifest import resolve_manifest
@@ -42,6 +44,8 @@ def inspect(root, companions=False):
         assert meta['funding'] == checkpoints['funding'], 'Funding metadata disagrees'
         assert meta['weight_license'] == checkpoints['license'], 'Checkpoint license disagrees'
         assert meta['corresponding_contact'] == checkpoints['corresponding_contact'], 'Contacts disagree'
+        assert checkpoints['version'] == meta['code_version'] == meta['dataset_version'] == '2.0.0', 'Versions disagree'
+        assert checkpoints['dataset_version'] == meta['dataset_version'], 'Checkpoint dataset version disagrees'
         assert (parent / 'checkpoints/LICENSE').is_file(), 'Missing checkpoint license'
 
         dataset_root = (parent / 'dataset').resolve()
@@ -50,9 +54,10 @@ def inspect(root, companions=False):
         assert (dataset_root / 'preview.png').is_file(), 'Missing dataset preview'
         dataset = resolve_manifest(dataset_root, dataset_root / 'annotations/splits.json')
         counts = {split: len(entries) for split, entries in dataset['splits'].items()}
-        expected = {key: meta['splits'][key] for key in ['train', 'val', 'test']}
-        expected['buffer_excluded'] = meta['splits']['excluded_buffer']
+        expected = {k: meta['splits'][k] for k in ['train', 'val', 'test_seen', 'test_unseen', 'buffer_excluded']}
         assert counts == expected, 'Dataset split counts disagree'
+        schema = json.loads((dataset_root / 'annotations/splits.json').read_text(encoding='utf-8'))['schema_version']
+        assert schema == meta['dataset_version'], 'Dataset version disagrees'
         ids, annotations, images = set(), set(), set()
         for entries in dataset['splits'].values():
             for entry in entries:

@@ -1,0 +1,399 @@
+{
+  "selection_split": "val",
+  "selection_metric": "mean GRA (final pipeline)",
+  "manifest_sha256": "a57aad713d57b26218fbd39156a0afdad1f6c4862e4e2d1ca504f6865e30a659",
+  "n_images": 522,
+  "grids": {
+    "canny_hough": {
+      "hough_threshold": [
+        30,
+        60,
+        120
+      ],
+      "max_angle_from_vertical_deg": [
+        15,
+        25
+      ],
+      "min_total_length_px": [
+        80,
+        400,
+        1600
+      ]
+    },
+    "lsd": {
+      "max_angle_from_vertical_deg": [
+        15,
+        25,
+        35
+      ],
+      "min_segment_length_px": [
+        15,
+        30,
+        60
+      ],
+      "min_total_length_px": [
+        80,
+        400,
+        1600
+      ]
+    },
+    "steger_ridge": {
+      "sigmas": [
+        [
+          1,
+          2,
+          4
+        ],
+        [
+          2,
+          4,
+          6,
+          8
+        ],
+        [
+          4,
+          6,
+          8,
+          12
+        ]
+      ],
+      "response_threshold_percentile": [
+        95,
+        97,
+        99
+      ]
+    }
+  },
+  "defaults": {
+    "canny_hough": {
+      "hough_threshold": 60,
+      "max_angle_from_vertical_deg": 25,
+      "min_total_length_px": 80
+    },
+    "lsd": {
+      "max_angle_from_vertical_deg": 25,
+      "min_segment_length_px": 30,
+      "min_total_length_px": 80
+    },
+    "steger_ridge": {
+      "sigmas": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "response_threshold_percentile": 97
+    }
+  },
+  "candidates": {
+    "canny_hough": [
+      {
+        "hough_threshold": 60,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 80
+      },
+      {
+        "hough_threshold": 120,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 1600
+      },
+      {
+        "hough_threshold": 120,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 400
+      },
+      {
+        "hough_threshold": 120,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 80
+      },
+      {
+        "hough_threshold": 120,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 1600
+      },
+      {
+        "hough_threshold": 120,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 400
+      },
+      {
+        "hough_threshold": 120,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 80
+      },
+      {
+        "hough_threshold": 30,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 1600
+      },
+      {
+        "hough_threshold": 30,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 400
+      },
+      {
+        "hough_threshold": 30,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 80
+      },
+      {
+        "hough_threshold": 30,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 1600
+      },
+      {
+        "hough_threshold": 30,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 400
+      },
+      {
+        "hough_threshold": 30,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 80
+      },
+      {
+        "hough_threshold": 60,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 1600
+      },
+      {
+        "hough_threshold": 60,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 400
+      },
+      {
+        "hough_threshold": 60,
+        "max_angle_from_vertical_deg": 15,
+        "min_total_length_px": 80
+      },
+      {
+        "hough_threshold": 60,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 1600
+      },
+      {
+        "hough_threshold": 60,
+        "max_angle_from_vertical_deg": 25,
+        "min_total_length_px": 400
+      }
+    ],
+    "lsd": [
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 15,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 25,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 15,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 30,
+        "min_total_length_px": 80
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 1600
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 400
+      },
+      {
+        "max_angle_from_vertical_deg": 35,
+        "min_segment_length_px": 60,
+        "min_total_length_px": 80
+      }
+    ],
+    "steger_ridge": [
+      {
+        "sigmas": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "response_threshold_percentile": 97
+      },
+      {
+        "sigmas": [
+          1,
+          2,
+          4
+        ],
+        "response_threshold_percentile": 95
+      },
+      {
+        "sigmas": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "response_threshold_percentile": 95
+      },
+      {
+        "sigmas": [
+          4,
+          6,
+          8,
+          12
+        ],
+        "response_threshold_percentile": 95
+      },
+      {
+        "sigmas": [
+          1,
+          2,
+          4
+        ],
+        "response_threshold_percentile": 97
+      },
+      {
+        "sigmas": [
+          4,
+          6,
+          8,
+          12
+        ],
+        "response_threshold_percentile": 97
+      },
+      {
+        "sigmas": [
+          1,
+          2,
+          4
+        ],
+        "response_threshold_percentile": 99
+      },
+      {
+        "sigmas": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "response_threshold_percentile": 99
+      },
+      {
+        "sigmas": [
+          4,
+          6,
+          8,
+          12
+        ],
+        "response_threshold_percentile": 99
+      }
+    ]
+  }
+}

@@ -5,10 +5,11 @@ practical given our manifest-based dataset:
 
   - Optimizer: SGD + Nesterov + PolyLR. Loss: model-internal CE+BCE.
   - Augmentation: Rotation(±2°) (matches upstream + uniform-aug policy).
-  - Checkpoint selection: `best.pth` is the epoch with the HIGHEST val
-    `strict_operational_iou` (the benchmark metric), NOT the lowest
-    val_loss. This is the convention used in LaneATT (Tabelini CVPR 2021),
-    LLAMAS benchmark (Behrendt 2019), and most CV benchmark papers.
+  - Checkpoint selection for the paper: ortholanemark/retrain/selection.py selects
+    the epoch and a presence threshold shared by both sides jointly by validation
+    GRA under the final conversion pipeline (best_final.pth; distributed in the
+    checkpoint package as best_gra.pth). best.pth and best_gra.pth written here
+    are the training-time selections, kept for the sensitivity check.
   - Reproducibility: explicit `--seed`, `torch.backends.cudnn.deterministic`,
     DataLoader generator seeded, full RNG state persisted in `last.pth`.
   - Resume: `--resume` (or auto-detect last.pth) restores model, optimizer,
@@ -42,6 +43,9 @@ from ortholanemark.literature._train_helpers import (
 )
 from ortholanemark.literature._val_strict_iou import (
     compute_val_strict_iou,
+)
+from ortholanemark.retrain.selection import (  # joint epoch and threshold selection
+    compute_val_all, JointSelector,
 )
 
 
@@ -152,6 +156,11 @@ def main():
           f'Batches/epoch: {len(train_dl)}  max_iter: {max_iter}  '
           f'seed: {args.seed}')
 
+    # Joint selection, per-epoch weights/raw outputs, resume state.
+    js = JointSelector(save_dir, gen, args.epochs)
+    if start_epoch > 1:
+        js.load(resume_ckpt)
+
     for ep in range(start_epoch, args.epochs + 1):
         model.train()
         tr_loss = tr_seg = tr_exist = 0.0
@@ -192,8 +201,8 @@ def main():
         val_seg /= max(n_val, 1)
         val_exist /= max(n_val, 1)
 
-        # Selection criterion: per-epoch val strict_operational_iou (batched).
-        v = compute_val_strict_iou(
+        # training-time criterion (val strict_operational_iou), kept for the sensitivity check
+        v = compute_val_all(  # retrain: one pass, rules A and B
             model, args.manifest, _val_predict_batch_fn,
             predict_kwargs={'input_h': args.input_h,
                             'input_w': args.input_w,
@@ -213,6 +222,7 @@ def main():
             'val_gra': val_gra,
             'lr': lr_now, 'elapsed_min': elapsed,
         }
+        rec.update(js.history_fields(v))  # retrain
         history.append(rec)
         print(f'[ep {ep:3d}] tr={tr_loss:.4f}  val_loss={val_loss:.4f}  '
               f'val_strict_iou={val_strict_iou:.4f}  '
@@ -258,6 +268,7 @@ def main():
             best_val_gra = val_gra
         ckpt['best_val_strict_iou'] = best_val_strict_iou
         ckpt['best_val_gra'] = best_val_gra
+        js.update(ep, ckpt, v, model)  # retrain: before last.pth so resume keeps it
         atomic_save(ckpt, save_dir / 'last.pth')
         atomic_json({'history': history}, save_dir / 'history.json')
 

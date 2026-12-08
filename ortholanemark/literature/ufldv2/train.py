@@ -55,6 +55,9 @@ from ortholanemark.literature._train_helpers import (
 from ortholanemark.literature._val_strict_iou import (
     compute_val_strict_iou,
 )
+from ortholanemark.retrain.selection import (  # joint epoch and threshold selection
+    compute_val_all, JointSelector,
+)
 
 
 def parse_args():
@@ -329,6 +332,11 @@ def main():
           f'Batches/epoch: {len(train_dl)}  Params: '
           f'{sum(p.numel() for p in net.parameters()):,}  seed: {args.seed}')
 
+    # Joint selection, per-epoch weights/raw outputs, resume state.
+    js = JointSelector(save_dir, gen, args.epochs)
+    if start_epoch > 1:
+        js.load(resume_ckpt)
+
     for ep in range(start_epoch, args.epochs + 1):
         net.train()
         tr_loss = 0.0
@@ -357,8 +365,8 @@ def main():
                 n_val += batch['images'].size(0)
         val_loss /= max(n_val, 1)
 
-        # Selection metric: per-epoch val_strict_iou (batched).
-        v = compute_val_strict_iou(
+        # training-time criterion (val strict_operational_iou), kept for the sensitivity check
+        v = compute_val_all(  # retrain: one pass, rules A and B
             net, args.manifest, _val_predict_batch_fn,
             predict_kwargs={'input_h': args.input_h,
                             'input_w': args.input_w,
@@ -376,6 +384,7 @@ def main():
                'val_strict_iou': val_strict_iou, 'val_op_iou': val_op_iou,
                'val_gra': val_gra,
                'lr': lr_now, 'elapsed_min': elapsed}
+        rec.update(js.history_fields(v))  # retrain
         history.append(rec)
         print(f'[ep {ep:3d}] tr={tr_loss:.4f}  val_loss={val_loss:.4f}  '
               f'val_strict_iou={val_strict_iou:.4f}  '
@@ -427,6 +436,7 @@ def main():
             best_val_gra = val_gra
         ckpt['best_val_strict_iou'] = best_val_strict_iou
         ckpt['best_val_gra'] = best_val_gra
+        js.update(ep, ckpt, v, net)  # retrain: before last.pth so resume keeps it
         atomic_save(ckpt, save_dir / 'last.pth')
         atomic_json({'history': history}, save_dir / 'history.json')
 

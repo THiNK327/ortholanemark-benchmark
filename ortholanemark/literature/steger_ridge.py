@@ -1,19 +1,17 @@
-"""Steger ridge detection (Steger, TPAMI 1998).
+"""Steger-inspired multiscale Hessian ridge detector (after Steger 1998), without
+the original detector's subpixel ridge localization and linking.
 
-Direct Hessian-eigenvalue ridge detector for bright-line-on-dark-background
-pavement markings:
-
-  1. Smooth the image at scale σ (Gaussian filter).
-  2. Compute the Hessian at each pixel via Sobel-based second derivatives.
-  3. Per-pixel ridge measure = the larger of the two negated eigenvalues
-     of the Hessian (positive when the local Hessian is negative-definite,
-     which is the case at the centerline of a bright ridge).
-  4. Multi-scale: take the max ridge response over σ ∈ {2, 4, 6, 8}.
-  5. Threshold to a binary ridge mask.
-  6. Pixel-based fit: group ALL ridge pixels into left/right by x position,
-     fit one polynomial per group through the pixel cloud. Bypasses the
-     "segment" abstraction the other classical methods use because Steger
-     naturally outputs a pixel mask rather than line segments.
+  1. Gaussian smoothing at scale σ; Hessian from Sobel second derivatives.
+  2. Bright-ridge response: the larger negated Hessian eigenvalue where it is
+     positive, multiplied by σ².
+  3. Maximum over the scales (constructor default 2, 4, 6, 8; retained
+     configuration 4, 6, 8, 12 pixels).
+  4. Responses at or above the given percentile (retained: 99th) are kept and
+     cleaned with a 3×3 morphological opening; tied responses can keep more
+     pixels.
+  5. The candidate pixels go to `robust_inner_curves` (_common.py): Otsu
+     intensity filtering, side grouping, RANSAC centerline, inner-edge run
+     tracing and a degree-1 refit.
 """
 
 from __future__ import annotations
@@ -52,12 +50,12 @@ def _hessian_ridge_response(image: np.ndarray, sigma: float) -> np.ndarray:
     discriminant = np.sqrt(half_diff * half_diff + Ixy * Ixy)
     lam1 = half_trace + discriminant
     lam2 = half_trace - discriminant
-    # Bright ridges: Hessian is negative-definite. We want where both
-    # eigenvalues are negative; the "ridge strength" is min(-lam1, -lam2)
-    # (we need BOTH to be strongly negative).
+    # Bright ridges: the eigenvalue across the ridge is strongly negative,
+    # the one along it is near zero. The "ridge strength" is the larger of
+    # -lam1, -lam2 (the curvature across the ridge), clipped at zero below.
     neg_lam1 = -lam1
     neg_lam2 = -lam2
-    ridge = np.minimum(neg_lam1, neg_lam2)
+    ridge = np.maximum(neg_lam1, neg_lam2)
     ridge = np.maximum(ridge, 0.0)
     # Scale-normalised: multiply by σ² (Lindeberg's normalised derivative).
     return ridge * (sigma * sigma)
@@ -114,7 +112,7 @@ class StegerRidgeMethod(BaseLiteratureMethod):
         for sigma in self.sigmas:
             r = _hessian_ridge_response(image_gray, sigma)
             np.maximum(ridge_max, r, out=ridge_max)
-        # Threshold via percentile (parameter-light: keep top ~3 %).
+        # Threshold via percentile: keep responses at or above the given percentile.
         if ridge_max.max() < 1e-6:
             t1 = time.perf_counter()
             return {

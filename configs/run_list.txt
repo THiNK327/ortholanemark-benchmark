@@ -1,0 +1,39 @@
+# Runs of the paper (OrthoLaneMark v2.0.0), read by ortholanemark.retrain.lock.
+# train <name> <method> <seed> [training arguments]; trad <method>; then the evaluation steps.
+# Train with: python -m ortholanemark.literature.<method>.train --manifest <train+val manifest>
+#             --save_dir <out>/runs/<name> --seed <seed> [training arguments]
+
+# seed 0
+train unet_seg_seed0 unet_seg 0
+train scnn_seed0 scnn 0
+train ufldv2_seed0 ufldv2 0 --use_aux
+train laneatt_seed0 laneatt 0 --anchors_freq_path ortholanemark/literature/laneatt/anchor_frequencies_v2.pt
+train clrnet_seed0 clrnet 0
+train polylanenet_seed0 polylanenet 0
+
+# seed 1
+train unet_seg_seed1 unet_seg 1
+train scnn_seed1 scnn 1
+train ufldv2_seed1 ufldv2 1 --use_aux
+train laneatt_seed1 laneatt 1 --anchors_freq_path ortholanemark/literature/laneatt/anchor_frequencies_v2.pt
+train clrnet_seed1 clrnet 1
+train polylanenet_seed1 polylanenet 1
+
+# seed 2
+train unet_seg_seed2 unet_seg 2
+train scnn_seed2 scnn 2
+train ufldv2_seed2 ufldv2 2 --use_aux
+train laneatt_seed2 laneatt 2 --anchors_freq_path ortholanemark/literature/laneatt/anchor_frequencies_v2.pt
+train clrnet_seed2 clrnet 2
+train polylanenet_seed2 polylanenet 2
+
+# traditional searches (validation only)
+trad canny_hough
+trad lsd
+trad steger_ridge
+
+# after every run above
+lock
+evaluate
+latency
+sensitivity

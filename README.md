@@ -10,51 +10,54 @@ This repository accompanies the paper:
 >
 > Georgia Institute of Technology
 >
-> **Under review at the ASCE Journal of Computing in Civil Engineering (JCCE).**
+> **Under revision at the ASCE Journal of Computing in Civil Engineering (JCCE).**
 
-![Four equally sized annotation examples: both markings present, left only, right only, and neither present.](assets/annotation_examples.png)
+![Four equally sized annotation examples: both present, left-only, right-only, and none.](assets/annotation_examples.png)
 
 **OrthoLaneMark annotation examples.** Present markings are annotated along their lane-facing inner edges; absent markings use the corresponding image edge for region evaluation. Symbols distinguish curves and do not represent annotation points.
+
+This is release **2.0.0**, accompanying the revised paper. It uses OrthoLaneMark dataset Version 2.0.0 and checkpoint Version 2.0.0. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Benchmark overview
 
 - **Nine methods:** Canny–Hough, LSD, Steger ridge, U-Net, SCNN, UFLDv2, PolyLaneNet, LaneATT, and CLRNet.
-- **1,391 pavement images** from six surveyed road sections, with paired intensity and range images in PNG format.
-- **Fixed spatial splits:** 835 training, 192 validation, and 294 test images; 70 images excluded as boundary buffers.
-- **Evaluation:** marking presence, inner-boundary localization, gated region accuracy (GRA), and wheelpath disagreement.
-- **Reproducible records:** selected configurations, per-image scores, saved predictions, and 18 selected checkpoints in a separate companion package.
+- **5,000 annotated orthographic pavement images** from 19 surveyed road sections on 14 routes, with paired intensity and range images in PNG format.
+- **Fixed splits:** 2,260 training, 522 validation, 843 seen-route test, and 1,235 unseen-route test images; 140 images removed by buffering. Four whole routes are held out as the unseen-route test set.
+- **Evaluation:** marking presence, inner-boundary localization, Gated Region Accuracy (GRA), and wheelpath-region disagreement.
+- **Records:** selected configurations, per-image scores, and selection records in this repository; the 18 selected checkpoints (six learning-based methods × three seeds) in a separate companion package.
 
-The reported experiments use intensity images only. Splits are contiguous blocks within the same surveyed sections; they do not measure generalization to unseen routes. Each method is adapted to this task, with its own input resolution and output decoding. The paper explains the methodology; [implementation notes](provenance/README.md) record the settings and differences from upstream implementations needed to reproduce these runs.
+All methods use only the intensity images as input. On the seen routes, the training, validation, and test images are contiguous blocks within each section, separated by buffer zones; the unseen routes were used only for testing. The paper describes the methods, their adaptation to orthographic pavement imagery, and the evaluation framework; the [implementation notes](provenance/README.md) map them to the files of this repository.
 
 ## Results
 
-Test-set GRA measures agreement of the derived lane region, gated by correct marking-presence decisions; higher is better. Learning-method values are the mean ± population standard deviation across seeds 0, 1, and 2.
+Test GRA awards travel-lane region-overlap credit only when marking presence is correctly identified on both sides; higher is better. Learning-based methods: mean ± population standard deviation over three runs (seeds 0, 1, and 2); traditional methods are deterministic. Ranks are within each test set (Table 5 of the paper).
 
-| Method | Test GRA |
-|---|---:|
-| CLRNet | **0.9416 ± 0.0095** |
-| PolyLaneNet | 0.9216 ± 0.0095 |
-| SCNN | 0.9020 ± 0.0158 |
-| LaneATT | 0.8214 ± 0.0521 |
-| UFLDv2 | 0.7932 ± 0.0241 |
-| LSD | 0.7810 |
-| U-Net | 0.7671 ± 0.0147 |
-| Canny–Hough | 0.7162 |
-| Steger ridge | 0.5773 |
+| Method | Seen-route test GRA | Rank | Unseen-route test GRA | Rank |
+|---|---:|---:|---:|---:|
+| CLRNet | **0.945 ± 0.010** | 1 | **0.935 ± 0.005** | 1 |
+| PolyLaneNet | 0.944 ± 0.005 | 2 | 0.931 ± 0.011 | 2 |
+| SCNN | 0.934 ± 0.009 | 3 | 0.929 ± 0.001 | 3 |
+| LaneATT | 0.925 ± 0.011 | 4 | 0.913 ± 0.004 | 4 |
+| UFLDv2 | 0.882 ± 0.018 | 5 | 0.871 ± 0.022 | 5 |
+| U-Net | 0.828 ± 0.006 | 6 | 0.818 ± 0.015 | 6 |
+| LSD | 0.743 | 7 | 0.737 | 7 |
+| Steger ridge | 0.609 | 8 | 0.553 | 9 |
+| Canny–Hough | 0.561 | 9 | 0.670 | 8 |
 
-The quick-start command below reconstructs these summaries and the presence, localization, and wheelpath metrics from the saved results.
+The quick-start command below reconstructs these values and the per-run presence, localization, and wheelpath summaries from the saved results.
 
 ## Repository structure
 
 ```text
 ortholanemark-benchmark/
 ├── README.md                    # Overview and quick start
+├── CHANGELOG.md                 # File-level changes between releases
 ├── LICENSE                      # MIT license for benchmark-authored code
 ├── THIRD_PARTY_NOTICES.md        # License scope and upstream attributions
 ├── CITATION.cff                 # Software citation metadata
-├── ortholanemark/               # Nine methods, data readers, and evaluators
-├── configs/                     # Selected learning and traditional configurations
-├── artifacts/                   # Saved predictions, scores, and selection records
+├── ortholanemark/               # Nine methods, data readers, evaluators, and retraining code
+├── configs/                     # Selected learning and traditional configurations; run list
+├── artifacts/                   # Saved scores, selection records, selection sensitivity, and latency
 ├── tools/                       # Evaluation and verification commands
 ├── verification/                # Reference summaries and verification records
 ├── provenance/                  # Implementation notes, metadata, and hash manifests
@@ -64,16 +67,16 @@ ortholanemark-benchmark/
 
 ## Installation and quick start
 
-Run commands from the repository root. Python 3.12 is recommended, particularly for the pinned model dependencies. To reconstruct the reported tables, install the lightweight verification dependencies:
+Run commands from the repository root. Dependencies are listed in [requirements-verification.txt](requirements-verification.txt) and [requirements-models.txt](requirements-models.txt). To reconstruct the reported values, install the verification dependencies:
 
 ```sh
 python -m pip install -r requirements-verification.txt
 python tools/rebuild_tables.py --output work/reconstructed_tables.json
 ```
 
-This writes JSON and CSV summaries under `work/` and verifies learning-method summaries against the retained results at an absolute tolerance of `1e-12`. It needs no dataset, GPU, or checkpoints.
+This writes JSON and CSV summaries for both test sets under `work/`, prints the GRA values above, and verifies the learning-method summaries against `artifacts/learning_summary.json` at an absolute tolerance of `1e-12`. It needs no dataset, GPU, or checkpoints.
 
-Check package integrity, current source hashes, and retained attribution notices:
+Check package integrity, source hashes, and retained attribution notices:
 
 ```sh
 python tools/release_preflight.py
@@ -86,16 +89,16 @@ python tools/run_synthetic_checks.py
 python tools/check_edge_cases.py
 ```
 
-These checks reproduce saved results and verify evaluation behavior. They do not rerun training or model inference. Historical evaluated-source hashes are retained as audit references; the integrity check verifies the distributed files.
+These checks reproduce saved results and verify evaluation behavior. They do not rerun training or model inference.
 
 ## Dataset and checkpoints
 
-The dataset and checkpoint files are distributed as companion packages, separately from this GitHub repository:
+The dataset and checkpoint files are distributed as companion packages on Zenodo, separately from this GitHub repository:
 
-| Package | Contents |
-|---|---|
-| **OrthoLaneMark: A Pavement Survey Dataset for Lane-Marking Detection** | 1,391 intensity/range PNG pairs, inner-boundary annotations, manifests, and fixed splits |
-| **OrthoLaneMark Benchmark: Trained Model Checkpoints** | 18 selected checkpoints and their configurations: six learning methods × three seeds |
+| Package | Version and DOI (all versions) | Contents |
+|---|---|---|
+| **OrthoLaneMark: A Pavement Survey Dataset for Lane-Marking Detection** | 2.0.0, [10.5281/zenodo.23003579](https://doi.org/10.5281/zenodo.23003579) | 5,000 intensity/range PNG pairs, inner-boundary annotations, per-image table, and fixed splits |
+| **OrthoLaneMark Benchmark: Trained Model Checkpoints** | 2.0.0, [10.5281/zenodo.23005229](https://doi.org/10.5281/zenodo.23005229) | 18 checkpoints (six learning-based methods × three seeds) and their configurations; `best_gra.pth` is the selected checkpoint evaluated in the paper |
 
 For commands that use the companions, arrange the folders as follows. A GitHub clone can be renamed to `repository/` locally.
 
@@ -106,15 +109,13 @@ OrthoLaneMark/
 └── checkpoints/
 ```
 
-For example, evaluate saved CLRNet predictions against the dataset annotations:
+The companion dataset's `README.md` describes its files and annotations.
 
-```sh
-python tools/evaluate_saved.py --dataset-root ../dataset --manifest ../dataset/annotations/splits.json --predictions artifacts/learning/clrnet_seed0/predictions_test.npz --output work/clrnet_seed0_metrics.json
-```
+## Saved results
 
-This uses the saved final presence decisions and original evaluator without loading a model or selecting a new threshold. Prediction IDs and order must match the manifest test split. The companion dataset's `README.md` describes its files, annotations, and range-image limitations; use `annotations/section_*/` for benchmark reproduction.
+Each learning run (`artifacts/learning/<run>/`) and traditional method (`artifacts/traditional/<method>/`) has one folder per test set (`test_seen`, `test_unseen`) with `report_tuned.json` (per-image presence, IoU, GRA, and localization errors), `wheelpath.json`, `threshold_grid.json`, and `row_cases.npz`. Learning runs also keep their training `history.json`; traditional methods keep their validation-search records. `artifacts/selection_lock.json` records the selected epochs, thresholds, and checkpoint hashes; `artifacts/latency/latency_final.csv` gives the latency values of Table 5; `artifacts/sensitivity/` gives the rank of each method on each test set under the joint selection and when checkpoints are selected under the training-time presence rules. Image and section identifiers match the companion dataset.
 
-Saved NPZ files can be loaded with `numpy.load(..., allow_pickle=False)`. They contain IDs (`stems`, `projects`), full-height boundary coordinates (`xL`, `xR`), confidence scores (`cL`, `cR`), and image dimensions. `predictions_test.npz` also supplies the final decisions (`existsL`, `existsR`); `raw_val.npz` and `raw_test.npz` retain native adapter decisions. Arrays are numeric, boolean, or Unicode; the older object-array format in `evaluation/predictions_io.py` does not describe these release artifacts.
+`row_cases.npz` (load with `numpy.load(..., allow_pickle=False)`) codes each row of each side: 0 predicted absent, 1 predicted present without a fitted curve, 2 curve outside the image at that row, 3 valid coordinate.
 
 ## Using the models
 
@@ -125,7 +126,7 @@ python -m pip install -r requirements-models.txt
 python tools/prepare_manifest.py --dataset-root ../dataset --manifest ../dataset/annotations/splits.json --output work/manifest_resolved.json
 ```
 
-The resolved manifest contains paths for your machine. The shared manifest remains portable. The model dependency list pins recorded PyTorch and EfficientNet versions, with a compatible torchvision version; it is not a complete recovered training environment. Select a PyTorch build appropriate for your device. Recorded environments are in the [implementation notes](provenance/README.md#environment-and-timing).
+The resolved manifest contains paths for your machine; the shared manifest remains portable. Select a PyTorch build appropriate for your device.
 
 Construct a model adapter with its method name and checkpoint path:
 
@@ -141,9 +142,31 @@ model = build_method(
 
 Without `ckpt_path`, learning adapters look for seed 0 under the repository's `weights/` first, then under the sibling `checkpoints/weights/` folder. Supply a path to select another seed. Call `model.predict_image(grayscale_array)` for row-wise boundaries (`pred_x_L`, `pred_x_R`), confidence scores, and native presence decisions.
 
-For the paper's presence decisions, apply `confidence >= final_side_threshold` separately to each side, using the run's threshold from [run_manifest.json](provenance/run_manifest.json). Do not substitute the native adapter decisions. Selected settings are in [learning configurations](configs/learning/) and `configs/traditional/*_effective.json`; the traditional files distinguish constructor arguments from shared postprocessing settings. The LaneATT anchor-frequency tensor is included in its source directory.
+For the paper's presence decisions, classify a side as present when its confidence meets or exceeds the run's presence threshold (`final_side_threshold` in [run_manifest.json](provenance/run_manifest.json)), applied to the left and right sides separately. Do not substitute the native adapter decisions. Selected settings are in [learning configurations](configs/learning/) and `configs/traditional/*_effective.json`. The LaneATT anchor-frequency tensors are included in its source directory.
 
-Per-method `train.py` scripts and dataset readers are included under [ortholanemark/literature/](ortholanemark/literature/). Set their data and output paths explicitly; some defaults refer to the original experiments. Checkpoint hashes and initialization sources are recorded in the run manifest and [checkpoint notices](THIRD_PARTY_NOTICES.md#checkpoint-initialization).
+## Reproducing the paper
+
+Training and evaluation follow [configs/run_list.txt](configs/run_list.txt). Training and selection never read the test lists: write a manifest with the training and validation splits only.
+
+```sh
+python tools/prepare_manifest.py --dataset-root ../dataset --manifest ../dataset/annotations/splits.json --splits train val --output work/manifest_trainval.json
+python -m ortholanemark.literature.<method>.train --manifest work/manifest_trainval.json --save_dir work/runs/<run> --seed <seed> [arguments from configs/run_list.txt]
+python -m ortholanemark.retrain.traditional_search --method <method> --manifest work/manifest_trainval.json --out work/traditional
+python -m ortholanemark.retrain.lock --runs-root work/runs --run-list configs/run_list.txt --trad-root work/traditional --out work/selection_lock.json
+python -m ortholanemark.retrain.evaluate --lock work/selection_lock.json --runs-root work/runs --manifest work/manifest_resolved.json --out work/eval
+python -m ortholanemark.retrain.latency --lock work/selection_lock.json --runs-root work/runs --manifest work/manifest_resolved.json --out work/latency_run1
+python -m ortholanemark.retrain.sensitivity --lock work/selection_lock.json --eval work/eval --out work/sensitivity
+```
+
+Each training run writes per-epoch validation outputs, and `selection.py` keeps the selected checkpoint as `best_final.pth` (distributed as `best_gra.pth` in the checkpoint package). `ortholanemark.retrain.evaluate` writes `predictions_test.npz` for each run and test set; `tools/evaluate_saved.py` evaluates such a file against the dataset annotations:
+
+```sh
+python tools/evaluate_saved.py --dataset-root ../dataset --manifest ../dataset/annotations/splits.json --split test_seen --predictions work/eval/B/clrnet_seed0/test_seen/predictions_test.npz --output work/clrnet_seed0_test_seen.json
+```
+
+Prediction IDs and order must match the manifest split. The paper reports latency as the median of five runs (`tools/latency_five_runs.py` combines five runs of the latency module).
+
+Some or all data, models, or code generated or used during the study are available in this repository and its companion packages; code for the paper's other analyses, including the crack-zoning sensitivity analysis, is not included.
 
 ## Citation
 
@@ -154,7 +177,7 @@ Please cite the accompanying paper when using OrthoLaneMark:
   author = {Wang, Haolin and Luo, Shiwei and Yang, Zhongyu and Tsai, Yi-Chang J.},
   title  = {Presence-Aware Benchmarking of Lane-Marking Detection Methods for Pavement Distress Measurement},
   year   = {2026},
-  note   = {Under review at the ASCE Journal of Computing in Civil Engineering (JCCE)}
+  note   = {Under revision at the ASCE Journal of Computing in Civil Engineering (JCCE)}
 }
 ```
 
@@ -165,7 +188,7 @@ For the code and saved results, also cite the software release:
   author  = {Wang, Haolin and Luo, Shiwei and Yang, Zhongyu and Tsai, Yi-Chang J.},
   title   = {OrthoLaneMark Benchmark: Code, Results, and Checkpoints},
   year    = {2026},
-  version = {1.0.0},
+  version = {2.0.0},
   url     = {https://github.com/THiNK327/ortholanemark-benchmark}
 }
 ```
@@ -175,7 +198,7 @@ The paper is the preferred citation in [CITATION.cff](CITATION.cff). Please also
 ## License
 
 - **Benchmark-authored code and documentation:** [MIT](LICENSE).
-- **Saved scores and predictions:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Saved results in `artifacts/` and `verification/`:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Adapted third-party code:** original licenses and notices retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **README figure and companion dataset:** CC BY 4.0.
 - **Companion checkpoints:** CC BY 4.0 for the benchmark authors' contributions; pretrained components retain their applicable terms. See the [license scope](THIRD_PARTY_NOTICES.md#license-scope).
@@ -185,4 +208,4 @@ The paper is the preferred citation in [CITATION.cff](CITATION.cff). Please also
 - Haolin Wang — [hlwang98@gatech.edu](mailto:hlwang98@gatech.edu)
 - Zhongyu Yang (corresponding author) — [zyang398@gatech.edu](mailto:zyang398@gatech.edu)
 
-The authors thank Raghu Veerareddy for assistance with data preparation. No funding was received for this study.
+Haolin Wang and Shiwei Luo contributed equally to this work. The authors thank Raghu Veerareddy for his assistance with data preparation.

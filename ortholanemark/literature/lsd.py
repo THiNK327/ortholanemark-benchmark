@@ -1,9 +1,11 @@
-"""LSD — Line Segment Detector (Grompone von Gioi et al., TPAMI 2010).
+"""LSD — Line Segment Detector (von Gioi et al.).
 
-Parameter-free line detection. Uses `cv2.createLineSegmentDetector()`.
-On grayscale pavement imagery the detector finds many short segments
-along paint stripes; the shared post-processing in `_common.py`
-filters to near-vertical orientation and fits degree-1 curves per side.
+Uses OpenCV's `cv2.createLineSegmentDetector()` with its default (standard)
+refinement, which does not apply the false-detection (NFA) test of the
+original algorithm. The shared post-processing in `_common.py` filters the
+segments by orientation, segment length and cumulative length per side
+(validation-selected settings in configs/traditional/) and fits a degree-1
+inner-edge curve per side.
 """
 
 from __future__ import annotations

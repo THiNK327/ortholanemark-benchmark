@@ -1,5 +1,5 @@
 {
-  "epoch": 27,
+  "epoch": 61,
   "seed": 0,
   "config": {
     "input_h": 800,
@@ -17,18 +17,17 @@
     "use_aux": true,
     "aux_loss_w": 1.0,
     "seg_stride": 8,
-    "seg_line_width": 8
+    "seg_line_width": 8,
+    "image_cache": true
   },
   "config_model": null,
   "env": {
-    "python_version": "3.12.4",
+    "python_version": "3.9.18",
     "torch_version": "2.5.1",
-    "cuda_version": "12.1",
+    "cuda_version": "11.8",
     "cudnn_version": 90100,
-    "gpu_name": "NVIDIA GeForce RTX 4070"
+    "gpu_name": "NVIDIA GeForce RTX 4080"
   },
-  "val_gra": 0.7232518315995655,
-  "best_val_gra": 0.7232518315995655,
   "method": "ufldv2",
   "parameter_count_from_weight_and_bias_shapes": 59219993,
   "parameter_groups": {
@@ -36,5 +35,8 @@
     "cls.": 44643660,
     "pool.": 4104,
     "seg_head.": 3395717
-  }
+  },
+  "selected_epoch": 61,
+  "final_side_threshold": 0.62,
+  "selection_rule": "epoch and presence threshold selected jointly to maximize validation GRA under the final conversion pipeline; threshold 0 to 1 in steps of 0.02"
 }

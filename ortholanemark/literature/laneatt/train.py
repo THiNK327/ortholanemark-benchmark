@@ -5,7 +5,11 @@ Architecture / loss / optimizer / scheduler verbatim from upstream
 OrthoLaneMark-calibrated anchor frequency file with topk_anchors=1000 (matches
 upstream's anchor-freq + topk policy).
 
-Checkpoint selection: per-epoch val_strict_iou.
+Checkpoint selection for the paper: ortholanemark/retrain/selection.py selects
+the epoch and a presence threshold shared by both sides jointly by validation
+GRA under the final conversion pipeline (best_final.pth; distributed in the
+checkpoint package as best_gra.pth). best.pth and best_gra.pth written here
+are the training-time selections, kept for the sensitivity check.
 Reproducibility: explicit seed + cudnn det + atomic save + RNG state.
 Resume: `--resume` (default auto-detect) restores everything.
 """
@@ -35,6 +39,9 @@ from ortholanemark.literature._train_helpers import (
 from ortholanemark.literature._val_strict_iou import (
     compute_val_strict_iou,
 )
+from ortholanemark.retrain.selection import (  # joint epoch and threshold selection
+    compute_val_all, JointSelector,
+)
 
 
 def parse_args():
@@ -61,6 +68,9 @@ def parse_args():
     p.add_argument('--num_workers', type=int, default=0)
     p.add_argument('--device', default='cuda')
     p.add_argument('--seed', type=int, default=0)
+    p.add_argument('--legacy_zero_fill_targets', action='store_true',
+                   help='Use the v1.0.0 target code (off-extent '
+                        'strips set to 0.0). Comparison only; not used in the paper.')
     p.add_argument('--resume', action='store_true')
     p.add_argument('--no_auto_resume', action='store_true')
     return p.parse_args()
@@ -81,7 +91,10 @@ def main():
 
     train_ds = LaneATTDataset(
         args.manifest, 'train', img_h=args.img_h, img_w=args.img_w,
-        S=args.S, max_lanes=args.max_lanes, rotation_deg=2.0)
+        S=args.S, max_lanes=args.max_lanes, rotation_deg=2.0,
+        legacy_zero_fill=args.legacy_zero_fill_targets)
+    print(f'LaneATT training targets: '
+          f'{"v1.0.0 zero-fill" if args.legacy_zero_fill_targets else "upstream-style"}')
     val_ds = LaneATTDataset(
         args.manifest, 'val', img_h=args.img_h, img_w=args.img_w,
         S=args.S, max_lanes=args.max_lanes, rotation_deg=0.0)
@@ -140,6 +153,11 @@ def main():
           f'Params: {sum(p.numel() for p in net.parameters()):,}  '
           f'Anchors: {len(net.anchors)}  seed: {args.seed}')
 
+    # Joint selection, per-epoch weights/raw outputs, resume state.
+    js = JointSelector(save_dir, gen, args.epochs)
+    if start_epoch > 1:
+        js.load(resume_ckpt)
+
     for ep in range(start_epoch, args.epochs + 1):
         net.train()
         tr_loss = 0.0
@@ -177,7 +195,7 @@ def main():
                 n_val += images.size(0)
         val_loss /= max(n_val, 1)
 
-        v = compute_val_strict_iou(
+        v = compute_val_all(  # retrain: one pass, rules A and B
             net, args.manifest, _val_predict_batch_fn,
             predict_kwargs={'img_h': args.img_h, 'img_w': args.img_w,
                             'S': args.S, 'max_lanes': args.max_lanes},
@@ -192,6 +210,7 @@ def main():
                'val_strict_iou': val_strict_iou, 'val_op_iou': val_op_iou,
                'val_gra': val_gra,
                'lr': lr_now, 'elapsed_min': elapsed}
+        rec.update(js.history_fields(v))  # retrain
         history.append(rec)
         print(f'[ep {ep:3d}] tr={tr_loss:.4f}  val_loss={val_loss:.4f}  '
               f'val_strict_iou={val_strict_iou:.4f}  '
@@ -222,6 +241,7 @@ def main():
                 'anchors_freq_path': args.anchors_freq_path,
                 'topk_anchors': args.topk_anchors if args.anchors_freq_path else None,
                 'train_nms_thres': args.train_nms_thres,
+                'legacy_zero_fill_targets': bool(args.legacy_zero_fill_targets),
             },
             'env': env_metadata(),
         }
@@ -240,6 +260,7 @@ def main():
         ckpt['best_val_strict_iou'] = best_val_strict_iou
         ckpt['best_val_gra'] = best_val_gra
         ckpt['best_val_loss_for_log'] = best_val_loss_for_log
+        js.update(ep, ckpt, v, net)  # retrain: before last.pth so resume keeps it
         atomic_save(ckpt, save_dir / 'last.pth')
         atomic_json({'history': history}, save_dir / 'history.json')
         if new_best_strict:

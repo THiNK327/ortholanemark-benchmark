@@ -3,7 +3,7 @@
   "scope": "Supplemental licenses and copyright notices for copied or ported source components. These terms do not license the dataset, checkpoints, or benchmark-authored code.",
   "notes": [
     "Kornia files were recovered at the exact commit cited in the packaged focal-loss headers.",
-    "The Idelbayev LICENSE was retrieved from master; the API resolved master to d5489e8995e81e91ce6b1d69dcc98ad579b0b153 during the same audit. The exact retrieved bytes are identified by SHA-256.",
+    "The Idelbayev LICENSE was retrieved from master, which resolved to d5489e8995e81e91ce6b1d69dcc98ad579b0b153. The exact retrieved bytes are identified by SHA-256.",
     "Torchvision v0.6.0 and MMDetection v2.19.1 are source comparison references for embedded code ancestry, not claims about the precise versions from which the CLRNet authors copied code or runtime dependencies used in training.",
     "The five method-level LICENSE_upstream files remain in their original package locations and are additionally inventoried by provenance/package_checksums.json.",
     "Complete framework distributions and CUDA binaries are not bundled."

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use OrthoLaneMark, please cite the accompanying paper as the preferred citation below. Also cite the software release when using its code or saved results."
 type: software
 title: 'OrthoLaneMark Benchmark: Code, Results, and Checkpoints'
-abstract: Nine-method intensity-only lane-marking benchmark with code, configurations, saved predictions and scores, verification tools, and 18 selected checkpoints in a separate companion package.
+abstract: Code, configurations, saved results, and verification tools for the benchmark of nine lane-marking detection methods on the OrthoLaneMark dataset Version 2.0.0, with seen-route and unseen-route test sets. The 18 selected checkpoints are in a separate companion package.
 authors:
 - family-names: Wang
   given-names: Haolin
@@ -25,10 +25,13 @@ authors:
   orcid: https://orcid.org/0000-0002-6650-2279
   email: james.tsai@ce.gatech.edu
 keywords:
-- lane-marking detection
+- lane marking detection
+- pavement distress measurement
 - orthographic pavement imagery
-- gated region accuracy
-version: 1.0.0
+- wheelpath localization
+- benchmarking
+- deep learning
+version: 2.0.0
 contact:
 - family-names: Wang
   given-names: Haolin
@@ -60,4 +63,4 @@ preferred-citation:
     orcid: https://orcid.org/0000-0002-6650-2279
   year: 2026
   status: submitted
-  notes: 'Under review at the ASCE Journal of Computing in Civil Engineering (JCCE).'
+  notes: 'Under revision at the ASCE Journal of Computing in Civil Engineering (JCCE).'

@@ -1,0 +1,78 @@
+{
+ "test_seen": {
+  "laneatt": {
+   "rank_joint_selection": 4,
+   "rank_training_time_presence_rules": 4
+  },
+  "unet_seg": {
+   "rank_joint_selection": 6,
+   "rank_training_time_presence_rules": 6
+  },
+  "scnn": {
+   "rank_joint_selection": 3,
+   "rank_training_time_presence_rules": 3
+  },
+  "ufldv2": {
+   "rank_joint_selection": 5,
+   "rank_training_time_presence_rules": 5
+  },
+  "clrnet": {
+   "rank_joint_selection": 1,
+   "rank_training_time_presence_rules": 1
+  },
+  "polylanenet": {
+   "rank_joint_selection": 2,
+   "rank_training_time_presence_rules": 2
+  },
+  "canny_hough": {
+   "rank_joint_selection": 9,
+   "rank_training_time_presence_rules": 9
+  },
+  "lsd": {
+   "rank_joint_selection": 7,
+   "rank_training_time_presence_rules": 7
+  },
+  "steger_ridge": {
+   "rank_joint_selection": 8,
+   "rank_training_time_presence_rules": 8
+  }
+ },
+ "test_unseen": {
+  "laneatt": {
+   "rank_joint_selection": 4,
+   "rank_training_time_presence_rules": 4
+  },
+  "unet_seg": {
+   "rank_joint_selection": 6,
+   "rank_training_time_presence_rules": 6
+  },
+  "scnn": {
+   "rank_joint_selection": 3,
+   "rank_training_time_presence_rules": 3
+  },
+  "ufldv2": {
+   "rank_joint_selection": 5,
+   "rank_training_time_presence_rules": 5
+  },
+  "clrnet": {
+   "rank_joint_selection": 1,
+   "rank_training_time_presence_rules": 1
+  },
+  "polylanenet": {
+   "rank_joint_selection": 2,
+   "rank_training_time_presence_rules": 2
+  },
+  "canny_hough": {
+   "rank_joint_selection": 8,
+   "rank_training_time_presence_rules": 8
+  },
+  "lsd": {
+   "rank_joint_selection": 7,
+   "rank_training_time_presence_rules": 7
+  },
+  "steger_ridge": {
+   "rank_joint_selection": 9,
+   "rank_training_time_presence_rules": 9
+  }
+ }
+}

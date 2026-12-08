@@ -41,8 +41,9 @@ def _resolve_anchor_frequency_path(value):
     if value is None:
         return None
     normalized = str(value).replace("\\", "/").removeprefix("./")
-    if normalized == "ortholanemark/literature/laneatt/anchor_frequencies.pt":
-        return str(Path(__file__).resolve().with_name("anchor_frequencies.pt"))
+    prefix = "ortholanemark/literature/laneatt/"
+    if normalized.startswith(prefix) and normalized.endswith(".pt") and "/" not in normalized[len(prefix):]:
+        return str(Path(__file__).resolve().with_name(normalized[len(prefix):]))
     return value
 
 

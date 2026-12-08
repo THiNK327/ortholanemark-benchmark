@@ -9,7 +9,7 @@
 Upstream imports `nms` from `lib/nms/`, whose CUDA kernel suppresses
 lower-scoring lanes when their mean absolute x-distance over the
 overlapping valid strip range is below the `overlap` threshold. This
-module mirrors that kernel's proposal layout and suppression predicate
+module follows that kernel's proposal layout and suppression predicate
 WITHOUT requiring a CUDA toolchain.
 
 Vectorisation strategy
@@ -36,8 +36,12 @@ forward pass on this hardware. We instead:
      The range-sum is implemented with a cumulative-sum trick so we
      can index `cumsum[..., e+1] - cumsum[..., s]` over the batch.
 
-Suppression predicate is BIT-EXACT to upstream — we only replace the
-inner Python loop with a vectorised tensor implementation.
+The suppression predicate follows upstream (mean absolute x-distance over
+the overlapping strip range below `overlap`). The range sums use
+cumulative-sum differences in floating point, so a distance within
+rounding error of the threshold can be decided differently from
+upstream's direct accumulation; parity with the native CUDA kernel was
+not tested.
 
 Signature compatibility:
     keep, num_to_keep, parent_object_index = nms(

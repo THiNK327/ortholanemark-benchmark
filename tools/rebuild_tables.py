@@ -1,4 +1,4 @@
-"""Reconstruct saved score summaries without model inference or selection."""
+"""Reconstruct saved score summaries for both test sets without model inference or selection."""
 import argparse
 import csv
 import json
@@ -6,6 +6,10 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
+SETS = ['test_seen', 'test_unseen']
+TRADITIONAL = ['canny_hough', 'lsd', 'steger_ridge']
+LABEL = {'clrnet': 'CLRNet', 'polylanenet': 'PolyLaneNet', 'scnn': 'SCNN', 'laneatt': 'LaneATT', 'ufldv2': 'UFLDv2',
+         'unet_seg': 'U-Net', 'lsd': 'LSD', 'steger_ridge': 'Steger ridge', 'canny_hough': 'Canny–Hough'}
 
 def summarize(report, wheel, seed=None):
     rows = report['per_image']
@@ -32,33 +36,38 @@ def summarize(report, wheel, seed=None):
     run.update({'category_'+k:100*float(np.mean(v)) for k,v in cats.items()})
     return run
 
+def load(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
 def build(root=ROOT):
-    manifest=json.loads((root/'provenance/run_manifest.json').read_text(encoding='utf-8'))
+    manifest=load(root/'provenance/run_manifest.json')
     methods=sorted({r['method'] for r in manifest['runs']})
     results=[]
-    for method in methods:
-        runs=[]
-        for seed in [0,1,2]:
-            path=root/'artifacts/learning'/f'{method}_seed{seed}'
-            report=json.loads((path/'report_tuned.json').read_text(encoding='utf-8'))
-            wheel=json.loads((path/'wheelpath.json').read_text(encoding='utf-8'))
-            runs.append(summarize(report,wheel,seed))
-        keys=[k for k in runs[0] if k not in ['seed','tau']]
-        results.append(dict(method=method,runs=runs,mean={k:float(np.mean([r[k] for r in runs])) for k in keys},std={k:float(np.std([r[k] for r in runs])) for k in keys}))
-    expected=json.loads((root/'artifacts/learning_summary.json').read_text(encoding='utf-8'))
+    for split in SETS:
+        for method in methods:
+            runs=[]
+            for seed in [0,1,2]:
+                path=root/'artifacts/learning'/f'{method}_seed{seed}'/split
+                runs.append(summarize(load(path/'report_tuned.json'),load(path/'wheelpath.json'),seed))
+            keys=[k for k in runs[0] if k not in ['seed','tau']]
+            results.append(dict(split=split,method=method,runs=runs,
+                                mean={k:float(np.mean([r[k] for r in runs])) for k in keys},
+                                std={k:float(np.std([r[k] for r in runs])) for k in keys}))
+        for method in TRADITIONAL:
+            path=root/'artifacts/traditional'/method/split
+            r=summarize(load(path/'report_tuned.json'),load(path/'wheelpath.json'))
+            r.pop('seed');r.pop('tau')
+            results.append(dict(split=split,method=method,runs=None,mean=r,std=None))
+    expected=load(root/'artifacts/learning_summary.json')
     for row in results:
-        archived=next(e for e in expected if e['method']==row['method'])
+        if row['std'] is None:
+            continue
+        archived=next(e for e in expected if e['method']==row['method'] and e['split']==row['split'])
         for aggregation in ['mean','std']:
             for key,value in row[aggregation].items():
                 if not np.isclose(value,archived[aggregation][key],rtol=0,atol=1e-12):
-                    raise AssertionError((row['method'],aggregation,key,value,archived[aggregation][key]))
-    classical=[]
-    for method in ['canny_hough','lsd','steger_ridge']:
-        path=root/'artifacts/traditional'/method
-        r=summarize(json.loads((path/'report_test.json').read_text()),json.loads((path/'wheelpath.json').read_text()))
-        r.pop('seed');r.pop('tau')
-        classical.append(dict(method=method,mean=r,std=None))
-    return results+classical
+                    raise AssertionError((row['split'],row['method'],aggregation,key,value,archived[aggregation][key]))
+    return results
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -68,11 +77,22 @@ def main():
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(rows,indent=2)+'\n',encoding='utf-8')
     with a.output.with_suffix('.csv').open('w',newline='',encoding='utf-8') as f:
-        w=csv.DictWriter(f,fieldnames=['method','aggregation']+list(rows[0]['mean']))
+        w=csv.DictWriter(f,fieldnames=['split','method','aggregation']+list(rows[0]['mean']))
         w.writeheader()
         for row in rows:
             for aggregation in ['mean','std']:
-                if row[aggregation] is not None:w.writerow(dict(method=row['method'],aggregation=aggregation,**row[aggregation]))
-    print('PASS: six learning-method summaries match saved values (absolute tolerance 1e-12); three traditional summaries reconstructed.')
+                if row[aggregation] is not None:w.writerow(dict(split=row['split'],method=row['method'],aggregation=aggregation,**row[aggregation]))
+    print('Test GRA (Table 5 of the paper): mean ± population SD over seeds 0-2; traditional methods deterministic')
+    print(f"{'Method':14s} {'Seen-route':>15s} {'Unseen-route':>15s}")
+    by={(r['split'],r['method']):r for r in rows}
+    order=sorted({r['method'] for r in rows},key=lambda m:-by[('test_seen',m)]['mean']['gra'])
+    for m in order:
+        cells=[]
+        for s in SETS:
+            r=by[(s,m)]
+            cells.append(f"{r['mean']['gra']:.3f}"+(f" ± {r['std']['gra']:.3f}" if r['std'] else ''))
+        print(f'{LABEL[m]:14s} {cells[0]:>15s} {cells[1]:>15s}')
+    print('PASS: six learning-method summaries per test set match saved values (absolute tolerance 1e-12); '
+          'three traditional summaries per test set reconstructed.')
 
 if __name__=='__main__': main()

@@ -2,7 +2,11 @@
 
 Architecture / loss / optimizer / scheduler verbatim from upstream
 `cfgs/tusimple.yaml` (efficientnet-b0 + Adam + CosineAnnealingLR).
-Checkpoint selection: per-epoch val_strict_iou (the benchmark metric).
+Checkpoint selection for the paper: ortholanemark/retrain/selection.py selects
+the epoch and a presence threshold shared by both sides jointly by validation
+GRA under the final conversion pipeline (best_final.pth; distributed in the
+checkpoint package as best_gra.pth). best.pth and best_gra.pth written here
+are the training-time selections, kept for the sensitivity check.
 Reproducibility: explicit seed + cudnn det + atomic save + RNG state in
 ckpt. Resume: `--resume` (default auto-detect) restores everything and
 continues from epoch+1.
@@ -32,6 +36,9 @@ from ortholanemark.literature._train_helpers import (
 )
 from ortholanemark.literature._val_strict_iou import (
     compute_val_strict_iou,
+)
+from ortholanemark.retrain.selection import (  # joint epoch and threshold selection
+    compute_val_all, JointSelector,
 )
 
 
@@ -135,6 +142,11 @@ def main():
           f'Params: {sum(p.numel() for p in net.parameters()):,}  '
           f'seed: {args.seed}')
 
+    # Joint selection, per-epoch weights/raw outputs, resume state.
+    js = JointSelector(save_dir, gen, args.epochs)
+    if start_epoch > 1:
+        js.load(resume_ckpt)
+
     for ep in range(start_epoch, args.epochs + 1):
         net.train()
         tr_loss = 0.0
@@ -166,7 +178,7 @@ def main():
                 n_val += images.size(0)
         val_loss /= max(n_val, 1)
 
-        v = compute_val_strict_iou(
+        v = compute_val_all(  # retrain: one pass, rules A and B
             net, args.manifest, _val_predict_batch_fn,
             predict_kwargs={'img_h': args.img_h, 'img_w': args.img_w,
                             'max_lanes': args.max_lanes},
@@ -181,6 +193,7 @@ def main():
                'val_strict_iou': val_strict_iou, 'val_op_iou': val_op_iou,
                'val_gra': val_gra,
                'lr': lr_now, 'elapsed_min': elapsed}
+        rec.update(js.history_fields(v))  # retrain
         history.append(rec)
         print(f'[ep {ep:3d}] tr={tr_loss:.4f}  val_loss={val_loss:.4f}  '
               f'val_strict_iou={val_strict_iou:.4f}  '
@@ -227,6 +240,7 @@ def main():
             best_val_gra = val_gra
         ckpt['best_val_strict_iou'] = best_val_strict_iou
         ckpt['best_val_gra'] = best_val_gra
+        js.update(ep, ckpt, v, net)  # retrain: before last.pth so resume keeps it
         atomic_save(ckpt, save_dir / 'last.pth')
         atomic_json({'history': history}, save_dir / 'history.json')
         if new_best_strict:

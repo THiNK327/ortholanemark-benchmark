@@ -1,7 +1,7 @@
 """Shared uniform-augmentation helpers used by benchmark dataset
 shims, so the augmentation pipeline is identical across methods.
 
-Current uniform-aug policy (Option A from FIDELITY_REVIEW.md):
+Uniform augmentation policy (all learning methods; see provenance/README.md, Method adaptations):
     train: Rotation(±2°) applied to image AND polynomial GT samples
     val/test: identity (no augmentation)
 

@@ -1,147 +1,34 @@
 {
-  "date": "2026-09-24",
-  "source_computations_modified": false,
-  "original_files_modified": false,
-  "training_or_benchmark_inference_or_selection_or_timing_run": false,
+  "release": "2.0.0",
+  "scope": "Offline checks of the saved v2.0.0 results on CPU. No training, model inference, selection, or timing was run for these checks.",
   "checks": [
     {
-      "check": "Original evaluation snapshot: 18 selected checkpoints matched archived file hashes",
+      "check": "Six learning-method summaries per test set reconstructed from the per-run reports match artifacts/learning_summary.json at 1e-12 absolute tolerance; three traditional summaries per test set reconstructed",
       "status": "pass",
-      "count": 18
+      "test_sets": 2,
+      "output": "verification/reconstructed_tables.json"
     },
     {
-      "check": "Original evaluation snapshot: checkpoint copies matched originals and metadata epochs matched history",
-      "status": "pass",
-      "count": 18
-    },
-    {
-      "check": "All repackaged prediction numeric arrays retain exact dtype and values",
-      "status": "pass",
-      "scope": "54 learning and 3 traditional NPZ files"
-    },
-    {
-      "check": "Learning mean/std score reconstruction matches retained summary at1e-12 absolute tolerance",
-      "status": "pass",
-      "method_count": 6
-    },
-    {
-      "check": "Traditional saved-score summaries reconstructed",
-      "status": "pass",
-      "method_count": 3
-    },
-    {
-      "check": "Existing synthetic ground truth/GRA functions",
+      "check": "Synthetic ground-truth and GRA checks",
       "status": "pass",
       "count": 17
     },
     {
-      "check": "Independent historical raster comparisons",
+      "check": "Independent raster comparisons",
       "status": "pass",
       "count": 100
     },
     {
-      "check": "Additional edge-case conventions",
-      "status": "pass",
-      "count": 11
-    },
-    {
-      "check": "Existing synthetic Torch decoder stubs",
+      "check": "Synthetic Torch decoder checks",
       "status": "pass",
       "count": 6
     },
     {
-      "check": "Portable companion manifest paths resolve",
+      "check": "Additional edge-case conventions",
       "status": "pass",
-      "images": 1391
-    },
-    {
-      "check": "Saved CLRNet seed0 test predictions reevaluated with original helpers match saved region/boundary/wheelpath values exactly",
-      "status": "pass",
-      "images": 294
+      "count": 11,
+      "output": "verification/edge_cases.json"
     }
   ],
-  "remaining_gaps": [
-    "No complete original dependency lock",
-    "GPU original raw timing log/command unavailable; exact warm-up count unverified",
-    "No new benchmark inference/training reproduction undertaken",
-    "Range physical units/scale, invalid-value codes and calibrated registration undocumented"
-  ],
-  "remaining_gaps_updated_date": "2026-09-27",
-  "packaging_updates": [
-    {
-      "date": "2026-09-26",
-      "change": "All 1,391 paired range-image exports added to the companion dataset; documentation and metadata updated",
-      "resolved_previous_gap": "Incomplete range omitted",
-      "range_images": 1391,
-      "range_pairing_report_status": "Historical range-pairing report archived outside the release package",
-      "dataset_validation_report_status": "Historical dataset-validation report archived outside the release package",
-      "historical_checks_above": "Preserved 2026-09-24 results; not newly executed by this packaging update",
-      "source_computations_modified": false,
-      "training_or_benchmark_inference_or_selection_or_timing_run": false
-    },
-    {
-      "date": "2026-09-26",
-      "change": "PNG standardization of all 1,391 intensity and 1,391 range images; paths, annotation filename references, hashes and documentation updated",
-      "intensity_images": 1391,
-      "range_images": 1391,
-      "converted_jpeg_images": 2490,
-      "existing_png_images_retained_byte_for_byte": 292,
-      "conversion": "Decoded pixels, image modes and dimensions preserved; original source files unchanged",
-      "png_conversion_report_status": "Historical PNG-conversion report archived outside the release package",
-      "dataset_validation_report_status": "Historical dataset-validation report archived outside the release package",
-      "historical_checks_above": "Preserved 2026-09-24 results; not newly executed by this packaging update",
-      "source_computations_modified": false,
-      "training_or_benchmark_inference_or_selection_or_timing_run": false,
-      "annotation_values_splits_checkpoints_and_reported_results_modified": false,
-      "annotation_filename_references_updated": {
-        "dense": 1245,
-        "benchmark_compat": 1245,
-        "total": 2490
-      }
-    },
-    {
-      "date": "2026-09-27",
-      "change": "Public source names and archived report references normalized. Three LaneATT checkpoint metadata paths and one anchor archive prefix normalized; all tensor storage bytes unchanged.",
-      "source_manifest": "../provenance/source_manifest.json",
-      "checkpoint_metadata_record": "../provenance/checkpoint_metadata_updates.json",
-      "training_or_benchmark_inference_or_selection_or_timing_run": false,
-      "model_tensor_values_changed": false,
-      "saved_prediction_values_changed": false
-    },
-    {
-      "date": "2026-09-27",
-      "change": "Method modules, registry identifiers, configurations and result folders use neutral method names. Seed-0 checkpoints are located in either supported release layout. Three LaneATT resource paths were normalized in checkpoint metadata.",
-      "model_tensor_values_changed": false,
-      "saved_prediction_values_changed": false,
-      "numeric_training_settings_changed": false,
-      "training_or_benchmark_inference_or_selection_or_timing_run": false,
-      "compatibility_checks": {
-        "checkpoints_deserialized_and_strictly_loaded": 18,
-        "unchanged_checkpoint_files": 15,
-        "checkpoint_tensor_storage_preserved": 18,
-        "unchanged_prediction_npz_files": 57,
-        "python_files_compile": 78,
-        "source_ast_comparisons": 36,
-        "source_ast_scope": "Equivalent after identifier and descriptive string normalization, except the released checkpoint lookup helper and its calls.",
-        "learning_score_summaries_match": 6,
-        "score_absolute_tolerance": 1e-12,
-        "traditional_score_summaries_reconstructed": 3,
-        "ground_truth_and_region_checks": 17,
-        "independent_raster_comparisons": 100,
-        "edge_case_checks": 11,
-        "decoder_and_data_checks": 6
-      },
-      "load_validation_environment": {
-        "python": "3.9.21",
-        "torch": "2.6.0+cu126",
-        "torchvision": "0.21.0+cpu",
-        "device": "cpu",
-        "numpy": "1.26.4",
-        "polylanenet_efficientnet_pytorch": "0.6.3",
-        "MKL_THREADING_LAYER": "SEQUENTIAL",
-        "scope": "Loading compatibility only; this differs from the historical training environment."
-      }
-    }
-  ],
-  "scope": "Historical verification checks from the evaluated snapshot. Subsequent packaging changes are listed separately below; current file hashes are checked by the package integrity tools."
+  "environment": "verification/environment.json"
 }

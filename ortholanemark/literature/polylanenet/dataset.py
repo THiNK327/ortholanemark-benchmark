@@ -33,6 +33,7 @@ import json
 from pathlib import Path
 
 import cv2
+from ortholanemark.literature import _image_cache
 import numpy as np
 import torch
 from torch.utils.data import Dataset
@@ -114,7 +115,7 @@ class PolyLaneNetDataset(Dataset):
 
     def __getitem__(self, idx: int):
         e = self.entries[idx]
-        img = cv2.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)
+        img = _image_cache.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)  # image cache (off unless OLM_IMAGE_CACHE=1)
         if img is None:
             raise FileNotFoundError(e['image_path'])
         H_orig, W_orig = img.shape[:2]

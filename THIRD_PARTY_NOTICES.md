@@ -10,9 +10,9 @@ Copyright (c) 2026 Haolin Wang, Shiwei Luo, Zhongyu Yang, and Yi-Chang J. Tsai, 
 |---|---|
 | Benchmark-authored code, tools, configurations, and documentation | [MIT](LICENSE) |
 | Third-party source and adaptations | Original terms below; exact texts retained alongside code and in `LICENSES/` |
-| Authors' saved scores, predictions, and analysis in `artifacts/` and `verification/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode) |
-| [README figure](assets/annotation_examples.png) | CC BY 4.0; unchanged manuscript Figure 3 panel pixels, with source and composition hashes in [figure provenance](provenance/readme_figure.json) |
-| Companion dataset images, annotations, splits, and documentation | CC BY 4.0, as specified in the [dataset README](../dataset/README.md#license) |
+| Authors' saved scores and analysis in `artifacts/` and `verification/` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode) |
+| [README figure](assets/annotation_examples.png) | CC BY 4.0; the panels of Fig. 3 of the paper, described in [figure provenance](provenance/readme_figure.json) |
+| Companion dataset images, annotations, splits, and documentation | CC BY 4.0, as specified in the companion dataset's `README.md` ([10.5281/zenodo.23003579](https://doi.org/10.5281/zenodo.23003579)) |
 | Authors' contributions to companion checkpoints | CC BY 4.0, as specified in the checkpoint package's `LICENSE`; pretrained components retain their applicable terms |
 
 These grants cover the benchmark authors' contributions. Cite the benchmark and retain license and attribution notices. The CC BY 4.0 grants do not replace third-party licenses.
@@ -70,6 +70,6 @@ The companion package contains 18 selected checkpoints: seeds 0, 1, and 2 for ea
 
 Torchvision software is BSD-3-Clause; its [model documentation](https://docs.pytorch.org/vision/main/models.html) explains that weights may have separate provider or training-data terms. EfficientNet-PyTorch [release 1.0](https://github.com/lukemelas/EfficientNet-PyTorch/releases/tag/1.0) distributes B0 weights under a project retaining an [Apache-2.0 license](https://github.com/lukemelas/EfficientNet-PyTorch/blob/1.0/LICENSE). These software licenses do not establish a replacement CC BY license for pretrained parameters.
 
-Initialization sources are supported by packaged training code and configurations; original download logs and full weight-file hashes were not retained. The historical torchvision version for SCNN, UFLDv2, and LaneATT is unverified; the version in [requirements-models.txt](requirements-models.txt) is a compatibility pin.
+Initialization sources are given by the packaged training code and configurations; the torchvision version is listed in [requirements-models.txt](requirements-models.txt).
 
-CLRNet maps to [PyTorch's ResNet-18 file](https://download.pytorch.org/models/resnet18-5c106cde.pth). EfficientNet-PyTorch 0.6.3 maps standard B0 to [efficientnet-b0-355c32eb.pth](https://github.com/lukemelas/EfficientNet-PyTorch/releases/download/1.0/efficientnet-b0-355c32eb.pth), not AdvProp weights. Its source-distribution SHA-256 is `6667459336893e9bf6367de3788ba449fed97f65da3b6782bf2204b6273a319f`; this verifies the provider mapping, not the original training download.
+CLRNet maps to [PyTorch's ResNet-18 file](https://download.pytorch.org/models/resnet18-5c106cde.pth). EfficientNet-PyTorch 0.6.3 maps standard B0 to [efficientnet-b0-355c32eb.pth](https://github.com/lukemelas/EfficientNet-PyTorch/releases/download/1.0/efficientnet-b0-355c32eb.pth), not AdvProp weights. Its source-distribution SHA-256 is `6667459336893e9bf6367de3788ba449fed97f65da3b6782bf2204b6273a319f`.

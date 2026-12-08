@@ -33,6 +33,7 @@ import json
 from pathlib import Path
 
 import cv2
+from ortholanemark.literature import _image_cache
 import numpy as np
 import torch
 from torch.utils.data import Dataset
@@ -94,7 +95,8 @@ class LaneATTDataset(Dataset):
                  img_w: int = 640,
                  S: int = 72,
                  max_lanes: int = 2,
-                 rotation_deg: float = 0.0):
+                 rotation_deg: float = 0.0,
+                 legacy_zero_fill: bool = False):
         with open(manifest_path, 'r') as f:
             m = json.load(f)
         self.entries = list(m['splits'].get(split, []))
@@ -112,13 +114,17 @@ class LaneATTDataset(Dataset):
         self.offsets_ys = self.offsets_ys[:self.S]
         self.max_lanes = int(max_lanes)
         self.rotation_deg = float(rotation_deg)
+        # v2.0.0 change: False (default) = upstream-style targets
+        # (`_sample_lane_rotated_upstream`); True = the released code
+        # (`_sample_lane_with_rotation`, off-extent strips -> 0.0). Not for main runs.
+        self.legacy_zero_fill = bool(legacy_zero_fill)
 
     def __len__(self) -> int:
         return len(self.entries)
 
     def __getitem__(self, idx: int):
         e = self.entries[idx]
-        img = cv2.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)
+        img = _image_cache.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)  # image cache (off unless OLM_IMAGE_CACHE=1)
         if img is None:
             raise FileNotFoundError(e['image_path'])
         H_orig, W_orig = img.shape[:2]
@@ -148,7 +154,9 @@ class LaneATTDataset(Dataset):
         for lane_idx, gt in enumerate((gL, gR)):
             if lane_idx >= self.max_lanes:
                 break
-            xs_out, xs_in, visible = _sample_lane_with_rotation(
+            sampler = (_sample_lane_with_rotation if self.legacy_zero_fill
+                       else _sample_lane_rotated_upstream)
+            xs_out, xs_in, visible = sampler(
                 gt, H_orig, W_orig, self.img_h, self.img_w,
                 self.offsets_ys, angle)
             if not visible:
@@ -162,6 +170,60 @@ class LaneATTDataset(Dataset):
             lanes[lane_idx, 5:5 + len(all_xs)] = all_xs
 
         return images, torch.from_numpy(lanes), idx
+
+
+def _sample_lane_rotated_upstream(gt: LaneGeometricTruth,
+                                  H_orig: int, W_orig: int,
+                                  img_h: int, img_w: int,
+                                  offsets_ys: np.ndarray, angle: float
+                                  ) -> tuple:
+    """v2.0.0 change: targets as upstream LaneATT builds them
+    (`lib/datasets/lane_dataset.py: sample_lane`; the same function is ported
+    verbatim in `clrnet/dataset._sample_lane`).
+
+    The polynomial is sampled at the strip y positions, mapped to the resized
+    frame and rotated with the image. The in-frame points form the lane: x is
+    spline-interpolated at the strips inside their y extent, and extrapolated with
+    a straight line through the two bottom points at the strips below it. Strips
+    above the extent are not part of the lane (the length ends there). Values
+    outside the image (x < 0 or >= img_w) are geometric extrapolations and, as
+    upstream, are packed first; they are never a placeholder. The released
+    `_sample_lane_with_rotation` instead set every off-extent strip to 0.0 and
+    packed it first, so bottom anchors were trained towards x = 0.
+    """
+    if not gt.has_marking:
+        return np.array([]), np.array([]), False
+    from scipy.interpolate import InterpolatedUnivariateSpline
+    ys_orig = offsets_ys * (H_orig - 1) / max(float(img_h - 1), 1.0)
+    xs_orig = gt.eval_x_at(ys_orig, W_orig, clamp_to_frame=False)
+    xs_res = xs_orig * (img_w - 1) / max(float(W_orig - 1), 1.0)
+    ys_res = offsets_ys.copy()
+    if angle != 0.0:
+        ys_res, xs_res = rotate_polynomial_samples(ys_res, xs_res, angle,
+                                                   img_h, img_w)
+    ok = (np.isfinite(xs_res) & np.isfinite(ys_res)
+          & (xs_res >= 0) & (xs_res < img_w))
+    if ok.sum() < 2:
+        return np.array([]), np.array([]), False
+    pts = np.stack([xs_res[ok], ys_res[ok]], axis=1)
+    pts = pts[np.argsort(-pts[:, 1])]                    # bottom first, as upstream
+    pts = pts[np.concatenate([[True], np.diff(pts[:, 1]) < 0])]
+    if len(pts) < 2:
+        return np.array([]), np.array([]), False
+    x, y = pts[:, 0], pts[:, 1]
+    interp = InterpolatedUnivariateSpline(y[::-1], x[::-1], k=min(3, len(pts) - 1))
+    inside_dom = (offsets_ys >= y.min()) & (offsets_ys <= y.max())
+    if not inside_dom.any():
+        return np.array([]), np.array([]), False
+    interp_xs = interp(offsets_ys[inside_dom])
+    extrap = np.polyfit(y[:2], x[:2], deg=1)
+    extrap_xs = np.polyval(extrap, offsets_ys[offsets_ys > y.max()])
+    all_xs = np.hstack((extrap_xs, interp_xs))
+    inside = (all_xs >= 0) & (all_xs < img_w)
+    xs_inside, xs_outside = all_xs[inside], all_xs[~inside]
+    if len(xs_inside) == 0:
+        return xs_outside, xs_inside, False
+    return xs_outside, xs_inside, True
 
 
 def _sample_lane_with_rotation(gt: LaneGeometricTruth,

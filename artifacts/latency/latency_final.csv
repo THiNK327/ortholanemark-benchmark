@@ -1,0 +1,10 @@
+method,value_ms,value_is,checkpoint_epoch
+LaneATT,10.2,"GPU: median over 100 repetitions at batch size 1, per run; median of five runs",46
+U-Net,21.3,"GPU: median over 100 repetitions at batch size 1, per run; median of five runs",92
+SCNN,28.1,"GPU: median over 100 repetitions at batch size 1, per run; median of five runs",35
+UFLDv2,11.4,"GPU: median over 100 repetitions at batch size 1, per run; median of five runs",61
+CLRNet,14.6,"GPU: median over 100 repetitions at batch size 1, per run; median of five runs",3
+PolyLaneNet,13.8,"GPU: median over 100 repetitions at batch size 1, per run; median of five runs",59
+Canny–Hough,95.4,"CPU: mean over the seen-route test images, per run; median of five runs",
+LSD,310.5,"CPU: mean over the seen-route test images, per run; median of five runs",
+Steger ridge,421.4,"CPU: mean over the seen-route test images, per run; median of five runs",

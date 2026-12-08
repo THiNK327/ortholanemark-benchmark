@@ -46,6 +46,7 @@ import json
 from pathlib import Path
 
 import cv2
+from ortholanemark.literature import _image_cache
 import numpy as np
 import torch
 from torch.utils.data import Dataset
@@ -101,7 +102,11 @@ def _row_labels_from_samples(ys_res: np.ndarray, xs_res: np.ndarray,
         if x_at < 0 or x_at > input_w - 1:
             continue
         x_norm = x_at / max(float(input_w - 1), 1.0)
-        bi = int(round(x_norm * (num_cell_row - 1)))
+        # v2.0.0 change: truncate, as upstream UFLDv2 does
+        # (`.long()` in data/dali_data.py). The row decoder adds half a bin
+        # (`predict._local_softargmax_row`), which re-centres a truncated label;
+        # with the earlier `round()` it shifted every boundary +0.5 bin (+21 mm).
+        bi = int(np.floor(x_norm * (num_cell_row - 1)))
         if 0 <= bi < num_cell_row:
             bins[i] = bi
             fxs[i] = x_norm
@@ -222,7 +227,7 @@ class UFLDv2Dataset(Dataset):
 
     def __getitem__(self, idx: int) -> dict:
         e = self.entries[idx]
-        img = cv2.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)
+        img = _image_cache.imread(e['image_path'], cv2.IMREAD_GRAYSCALE)  # image cache (off unless OLM_IMAGE_CACHE=1)
         if img is None:
             raise FileNotFoundError(e['image_path'])
         H_orig, W_orig = img.shape[:2]
@@ -240,7 +245,37 @@ class UFLDv2Dataset(Dataset):
         # Build per-lane (ys, xs) sample points in resized image coords,
         # rotating both image and labels by the same angle.
         per_lane_samples = []
+        row_label_samples = []   # v2.0.0 change: used for the row-anchor labels only
+        from ortholanemark.literature._uniform_aug import rotate_polynomial_samples
         for gt in lanes:
+            # v2.0.0 change. With rotation, the samples at the
+            # lane's ends rotate off the frame and are dropped
+            # (rotate_polynomial_samples), so the top/bottom row anchor had no
+            # samples on its far side and was labelled "no marking" although the
+            # marking is visible there. For the row labels, the lane is sampled
+            # over a slightly taller range (the 200 original samples plus
+            # samples beyond both image ends at the same spacing, covering the
+            # vertical shift the rotation causes at the frame edge plus 2 px),
+            # and rotated with the same helper in a frame padded by that margin
+            # (same rotation centre and matrix), so samples just outside the
+            # frame survive and bracket the end anchors. x outside the frame is
+            # still never labelled (_row_labels_from_samples). Angle 0 and the
+            # column / auxiliary targets are unchanged.
+            if gt.has_marking and angle != 0.0:
+                step = (H_orig - 1) / 199.0
+                margin_res = 0.5 * self.input_w * abs(np.sin(np.deg2rad(angle))) + 2.0
+                k = int(np.ceil(margin_res * (H_orig - 1) / max(float(self.input_h - 1), 1.0) / step))
+                ext = step * np.arange(1, k + 1)
+                ys_o = np.concatenate([-ext[::-1], np.linspace(0.0, H_orig - 1, 200), (H_orig - 1) + ext])
+                xs_o = gt.eval_x_at(ys_o, W_orig, clamp_to_frame=False)
+                pad = k * step * (self.input_h - 1) / max(float(H_orig - 1), 1.0)
+                yr = ys_o * (self.input_h - 1) / max(float(H_orig - 1), 1.0)
+                xr = xs_o * (self.input_w - 1) / max(float(W_orig - 1), 1.0)
+                yr, xr = rotate_polynomial_samples(yr + pad, xr, angle,
+                                                   self.input_h + 2 * pad, self.input_w)
+                row_label_samples.append((yr - pad, xr))
+            else:
+                row_label_samples.append(None)
             ys_orig_arr = np.linspace(0.0, H_orig - 1, 200, dtype=np.float64)
             if gt.has_marking:
                 xs_orig_arr = gt.eval_x_at(ys_orig_arr, W_orig,
@@ -276,8 +311,10 @@ class UFLDv2Dataset(Dataset):
                                     -1.0, dtype=np.float32)
 
         for lane_idx, (ys_res, xs_res) in enumerate(per_lane_samples):
+            ys_row, xs_row = (row_label_samples[lane_idx]
+                              if row_label_samples[lane_idx] is not None else (ys_res, xs_res))
             rb, rf = _row_labels_from_samples(
-                ys_res, xs_res, self.input_h, self.input_w,
+                ys_row, xs_row, self.input_h, self.input_w,
                 self.row_anchors_norm, self.num_cell_row)
             labels_row[:, lane_idx] = rb
             labels_row_float[:, lane_idx] = rf

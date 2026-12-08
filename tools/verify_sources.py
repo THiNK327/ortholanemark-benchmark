@@ -57,7 +57,7 @@ def verify(root):
             'Unsupported source manifest version')
     sources = index_records(root, manifest['files'], 'source path')
     notices = index_records(root, notice_manifest['files'], 'source notice path')
-    require(len(sources) == 84, 'Expected 84 distributed source and resource files')
+    require(len(sources) == 94, 'Expected 94 distributed source and resource files')
     require(len(notices) == 9, 'Expected nine attribution comment prefixes')
     require(set(notices) <= set(sources), 'Notice for a file outside the source manifest')
 
